@@ -1,6 +1,6 @@
 {
   "name": "@nullpinter/satteri-abbr",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Expand abbreviations in mixed CJK and Latin text with Satteri",
   "keywords": [
     "abbr",
