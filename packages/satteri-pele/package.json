@@ -1,6 +1,6 @@
 {
   "name": "@nullpinter/satteri-pele",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Render Mermaid code blocks as SVG with Pele in Satteri",
   "keywords": [
     "markdown",
