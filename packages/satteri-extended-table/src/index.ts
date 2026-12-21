@@ -53,7 +53,7 @@ export function extendedTable(options?: ExtendedTableOptions): MdastPluginDefini
         return;
       }
 
-      return { rawHtml: renderExtendedTable(markdown, options) };
+      return { raw: renderExtendedTable(markdown, options), mdxExpressions: false };
     },
   });
 }

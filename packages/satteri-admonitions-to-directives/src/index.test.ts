@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { MdastNode } from "satteri";
+import { markdownToMdast, type MdastNode } from "satteri";
 import { admonitionsToDirectives } from "./index.js";
 
 type BlockquoteNode = Extract<MdastNode, { type: "blockquote" }>;
@@ -149,4 +149,23 @@ test("supports custom mapping", () => {
       },
     ],
   });
+});
+
+test("moves formatted content into a directive without duplicating later blocks", async () => {
+  const tree = await markdownToMdast("> [!NOTE]\n> **Body**\n>\n> More\n\nAfter", {
+    mdastPlugins: [admonitionsToDirectives()],
+  });
+
+  // Check the applied replacement, including the untouched sibling.
+  expect(tree.children).toMatchObject([
+    {
+      type: "containerDirective",
+      name: "note",
+      children: [
+        { type: "paragraph", children: [{ type: "strong", children: [{ value: "Body" }] }] },
+        { type: "paragraph", children: [{ value: "More" }] },
+      ],
+    },
+    { type: "paragraph", children: [{ value: "After" }] },
+  ]);
 });

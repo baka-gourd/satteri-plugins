@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { markdownToHtml } from "satteri";
+import { markdownToHtml, mdxToJs } from "satteri";
 import { extendedTable, type ExtendedTableOptions } from "./index.js";
 
 const process = async (md: string, options?: ExtendedTableOptions) => {
@@ -418,4 +418,13 @@ After
 <p><img src="./image.png" alt="image"></p>`;
 
   expect(await process(md)).toBe(html);
+});
+
+test("keeps braces in generated table cells literal in MDX", async () => {
+  const { code } = await mdxToJs("| A | B |\n| - | - |\n| > | `{user.name}` |", {
+    features: { gfm: true },
+    mdastPlugins: [extendedTable()],
+  });
+  expect(code).toMatch(/"\{(?:",\s*")?user\.name(?:",\s*")?\}"/);
+  expect(code).toMatch(/colspan/i);
 });

@@ -64,8 +64,8 @@ function parseGithubAlertBlockquote(node: Readonly<BlockquoteNode>): GithubAlert
     return null;
   }
 
-  const textNodeChildren: TextNode[] =
-    textNodes.length > 0 ? [{ type: "text", value: textNodes.join("\n") }] : [];
+  const text = textNodes.join("\n");
+  const textNodeChildren: TextNode[] = text ? [{ type: "text", value: text }] : [];
 
   const hasParagraphChildren = textNodeChildren.length > 0 || paragraphChildren.length > 0;
 

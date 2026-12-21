@@ -158,8 +158,13 @@ describe("Markdown transformation", () => {
   test("keeps surrounding headings, emphasis, links and link destinations", () => {
     const source = definition + "# HTML\n\n**HTML** [HTML](/HTML)";
     expect(render(source)).toBe(
-      "<h1>" + tag + "</h1>\n<p><strong>" + tag + '</strong> <a href="/HTML">' + tag + "</a></p>",
+      "<h1>" + tag + "</h1>\n<p><strong>" + tag + '</strong> <a href="/HTML">HTML</a></p>',
     );
+  });
+
+  test("skips formatted reference links and resumes after them", () => {
+    const source = definition + "[**HTML**][ref] HTML\n\n[ref]: /docs";
+    expect(render(source)).toBe('<p><a href="/docs"><strong>HTML</strong></a> ' + tag + "</p>");
   });
 
   test("does not join terms across inline nodes", () => {
@@ -201,6 +206,7 @@ describe("Markdown transformation", () => {
 
   // Raw HTML appears as sibling nodes, including tags with quoted angle brackets.
   test.each([
+    '<a href="/HTML">HTML</a>',
     "<abbr title='HTML > 5'>HTML</abbr>",
     '<CODE class="x">HTML</CODE>',
     "<abbr><code>HTML</code> HTML</abbr>",
@@ -239,7 +245,7 @@ describe("MDX transformation", () => {
     expect(tree.children).toMatchObject([{ children: [phrase] }]);
   });
 
-  test.each(["abbr", "pre", "code"])("protects text in JSX %s ancestors", (name) => {
+  test.each(["a", "abbr", "pre", "code"])("protects text in JSX %s ancestors", (name) => {
     const source = definition + "<" + name + ">**HTML**</" + name + "> HTML";
     const tree = mdxToMdast(source, options);
     const strong = { type: "strong", children: [{ type: "text", value: "HTML" }] };
@@ -263,4 +269,8 @@ describe("MDX transformation", () => {
     expect(result.code).toContain('children: "HTML"');
     expect(result.code).toMatch(/,\s*HTML\s*\]/);
   });
+});
+
+test("removes definitions between paragraphs and expands both siblings", () => {
+  expect(render("HTML\n\n" + definition + "HTML")).toBe(`<p>${tag}</p>\n<p>${tag}</p>`);
 });

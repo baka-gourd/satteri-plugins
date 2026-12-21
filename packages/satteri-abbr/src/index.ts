@@ -32,8 +32,8 @@ function parseDefinitions(source: string) {
 }
 
 // Keep quoted angle brackets in attributes distinct from the end of a tag.
-const protectedTag = /^<(\/?)(?:abbr|code|pre)(?=[\s>])(?:[^<>"']|"[^"]*"|'[^']*')*>$/i;
-const protectedElements = new Set(["abbr", "code", "pre"]);
+const protectedTag = /^<(\/?)(?:a|abbr|code|pre)(?=[\s>])(?:[^<>"']|"[^"]*"|'[^']*')*>$/i;
+const protectedElements = new Set(["a", "abbr", "code", "pre"]);
 
 // Markdown HTML tags are siblings. Keep their nesting local to each parent.
 function protection() {
@@ -49,7 +49,7 @@ function protection() {
   // Walk through wrappers inside raw HTML, JSX and custom abbr nodes.
   function contains(node: MdastNode, ctx: MdastVisitorContext) {
     for (let parent = ctx.parent(node); parent; parent = ctx.parent(parent)) {
-      if (depth.get(parent)) return true;
+      if (parent.type === "link" || parent.type === "linkReference" || depth.get(parent)) return true;
 
       // JSX stores the element name separately from its node type.
       const tag =
@@ -82,7 +82,7 @@ function matchText(node: TextNode, terms: Trie, escaped: Set<number>) {
 }
 
 // Split just the matched text node, preserving sibling nodes and their formatting.
-function expand(node: TextNode, ctx: MdastVisitorContext, terms: Trie, escaped: Set<number>) {
+function expand(node: TextNode, terms: Trie, escaped: Set<number>) {
   const matches = matchText(node, terms, escaped);
   if (!matches.length) return;
   const text = node.value;
@@ -102,7 +102,7 @@ function expand(node: TextNode, ctx: MdastVisitorContext, terms: Trie, escaped: 
 
   // Replace the entire run in one mutation.
   if (cursor < text.length) nodes.push({ type: "text", value: text.slice(cursor) });
-  ctx.replaceNode(node, nodes);
+  return nodes;
 }
 
 /** Resolve definitions across the document, including those after their first use. */
@@ -140,7 +140,7 @@ export function abbr() {
         if (!entries || definitions.contains(node, ctx)) return;
         terms ??= new Trie();
         for (const [term, title] of entries) terms.add(term, title);
-        ctx.removeNode(node);
+        return [];
       },
     });
 
@@ -150,7 +150,7 @@ export function abbr() {
       name: "abbr",
       html: content.html,
       text(node: TextNode, ctx) {
-        if (terms && !content.contains(node, ctx)) expand(node, ctx, terms, escaped);
+        if (terms && !content.contains(node, ctx)) return expand(node, terms, escaped);
       },
     });
 

@@ -100,10 +100,10 @@ export function katex(options?: Readonly<KatexOptions>): MdastPluginDefinition {
   return defineMdastPlugin({
     name: "katex",
     math(node, ctx) {
-      ctx.replaceNode(node, mathNode(renderMath(node, true, settings, ctx)));
+      return mathNode(renderMath(node, true, settings, ctx));
     },
     inlineMath(node, ctx) {
-      ctx.replaceNode(node, mathNode(renderMath(node, false, settings, ctx)));
+      return mathNode(renderMath(node, false, settings, ctx));
     },
   });
 }

@@ -150,3 +150,10 @@ test("renders display math in MDX", async () => {
     katexLib.renderToString("x^2", { displayMode: true }),
   );
 });
+
+test("replaces both inline formulas while preserving their shared parent", async () => {
+  const html = await process("**$x$ and $y$**");
+  const x = katexLib.renderToString("x");
+  const y = katexLib.renderToString("y");
+  expect(html).toBe(`<p><strong>${x} and ${y}</strong></p>`);
+});

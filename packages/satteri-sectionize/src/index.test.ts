@@ -181,3 +181,11 @@ test("stores section heading depth in node data", async () => {
 
   expect(depths).toEqual([1, 2]);
 });
+
+test("sectionizes a blockquote after moving it inside an outer section", async () => {
+  const html = await process("# Outer\n\n> ## Inner\n>\n> Body\n\n# Next");
+  expect(html).toBe(`<section><h1>Outer</h1><blockquote>
+<section><h2>Inner</h2><p>Body</p></section>
+</blockquote></section>
+<section><h1>Next</h1></section>`);
+});
