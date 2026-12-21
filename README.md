@@ -4,6 +4,7 @@ Temporary workspace for Satteri plugin packages.
 
 ## Packages
 
+- `satteri-abbr`: expands document-defined abbreviations in mixed CJK and Latin text.
 - `satteri-extended-table`: extended table rowspan and colspan support for Satteri.
 - `satteri-admonitions-to-directives`: converts GitHub alert blockquotes to
   directive nodes for Satteri.
